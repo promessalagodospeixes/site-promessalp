@@ -538,10 +538,15 @@ footer{background:var(--cinza-foot);color:rgba(255,255,255,.88);padding:clamp(44
 .familia-controles .setas{flex-shrink:0}
 .familia-controles .pontos{flex-wrap:wrap;max-width:70%}
 
-/* Card de evento sem foto: o bloco de data fica fixo no canto, fora da pilha.
-   Antes ele entrava na coluna com justify-content:flex-end e, em cards com
-   título de 2 linhas + selo de ministério, o conteúdo passava da altura e
-   transbordava para cima — cortando o número do dia (aparecia só o mês). */
-.ev-sem-foto{position:relative;padding-top:20px}
-.ev-data-bloco{position:absolute;top:18px;left:18px;margin:0}
-.ev-sem-foto .ev-logo{margin-top:auto}
+/* Card de evento sem foto — layout limpo e consistente:
+   data no topo-esquerda (no fluxo), logo pequena no topo-direita, título
+   logo abaixo da data e o horário/selo empurrados para o rodapé. A altura
+   segue o conteúdo (min-height) para o selo de 2 linhas nunca ser cortado. */
+.evento-card.sem-foto{aspect-ratio:auto;min-height:262px}
+.ev-sem-foto{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:16px;gap:7px;height:100%}
+.ev-data-bloco{position:static;margin:0;width:56px;padding:7px 0}
+.ev-data-bloco .dia{font-size:23px}
+.ev-sem-foto .ev-logo{position:absolute;top:18px;right:16px;width:30px;max-width:30px;margin:0;opacity:.8}
+.ev-titulo-escuro{font-size:16.5px;margin-top:3px}
+.ev-detalhes{font-size:12.5px;margin-top:auto;align-items:flex-start;gap:6px}
+.ev-min-selo{line-height:1.25}
