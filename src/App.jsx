@@ -265,7 +265,7 @@ export default function App() {
           const nav = blocos.length
           const telaN = Math.min(tela, Math.max(0, nav - 1))
           const rotulo = (b) => b.tipo === 'capa' ? 'Capa' : b.tipo === 'programacao' ? 'Programação do mês' : b.tipo === 'celulas' ? 'Células' : (b.titulo || 'Destaque')
-          const classe = (b) => 'hero-tela' + (b.tipo === 'capa' ? ' hero-capa' : b.tipo === 'arte' ? ' hero-arte' : b.tipo === 'celulas' ? ' hero-painel hero-painel-azul' : ' hero-painel')
+          const classe = (b) => 'hero-tela' + (b.tipo === 'capa' ? ' hero-capa' : b.tipo === 'arte' ? ' hero-arte' : b.tipo === 'celulas' ? ' hero-painel hero-painel-azul' : ' hero-painel hero-painel-prog')
           const conteudo = (b) => {
             if (b.tipo === 'programacao') {
               return <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
