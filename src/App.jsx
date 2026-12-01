@@ -93,6 +93,7 @@ export default function App() {
   const [pixCopiado, setPixCopiado] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [capa, setCapa] = useState(0)
+  const [tela, setTela] = useState(0) // 0=capa, 1=programação, 2=células (folheável do topo)
   const [familia, setFamilia] = useState(0)
   const [aba, setAba] = useState('ministerio')
   const [envio, setEnvio] = useState('')
@@ -213,28 +214,15 @@ export default function App() {
 
   return (
     <>
-      <header className="topo">
-        <div className="topo-in headRow">
-          <a href="#inicio" className="marca">
-            <img src="/logo.png" alt="Promessa Lago dos Peixes" />
-            <span className="marca-txt">
-              <span className="marca-nome brandName">Promessa Lago dos Peixes</span>
-              <span className="marca-sub brandSub">{T.badge}</span>
-            </span>
-          </a>
-          <button
-            className="navBurger"
-            aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={menuAberto}
-            onClick={() => setMenuAberto((v) => !v)}
-          >
-            <span></span><span></span><span className="curta"></span>
-          </button>
-          <nav className="navDesk">
-            {NAV.map(([href, rotulo]) => <a key={href} href={href}>{rotulo}</a>)}
-            <a href={S.LINKS.areaMembros} target="_blank" rel="noopener noreferrer" className="membros">Área de Membros</a>
-          </nav>
-        </div>
+      <header className="topo-flut">
+        <button
+          className="navBurger flut"
+          aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={menuAberto}
+          onClick={() => setMenuAberto((v) => !v)}
+        >
+          <span></span><span></span><span className="curta"></span>
+        </button>
         {menuAberto && (
           <nav className="drawer">
             <div className="drawer-in">
@@ -251,43 +239,82 @@ export default function App() {
       </header>
 
       <section id="inicio" className="hero">
-        <div className="hero-camadas">
-          {(configPronta ? S.FOTOS_CAPA : []).map((f, i) => (
-            <div
-              key={(f.src || f) + i}
-              className="hero-camada"
-              style={{
-                backgroundImage: `url("${f.src || f}")`,
-                backgroundPosition: posFoto(f, 'center 38%'),
-                opacity: i === capa ? 1 : 0,
-              }}
-            ></div>
-          ))}
-        </div>
-        <div className="hero-scrim"></div>
-        <div className="hero-in container">
-          <h1 className="hero-bv">Bem-<em>vindo</em></h1>
-          <p className="hero-sub hero-sub-forte">{T.heroTitulo} <em>{T.heroDestaque}</em>.</p>
-          <p className="hero-sub hero-sub-leve">{T.heroSub}</p>
-          <div className="hero-cta">
-            <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" className="btn-azul">Sou novo aqui — falar no WhatsApp</a>
-            <a href="#videos" className="btn-vidro">▶ Ver a igreja por dentro</a>
-          </div>
-          <div className="hero-base hero-so-controles">
-            <div className="hero-controles">
-              <button onClick={() => irCapa(capa - 1)} aria-label="Foto anterior">‹</button>
-              {S.FOTOS_CAPA.length <= 8 ? (
-                <div className="pontos">
-                  {S.FOTOS_CAPA.map((_, i) => (
-                    <button key={i} onClick={() => irCapa(i)} aria-label="Ver foto de capa" className={i === capa ? 'ativo' : ''}></button>
-                  ))}
-                </div>
-              ) : (
-                <span className="carrossel-contador claro">{capa + 1} / {S.FOTOS_CAPA.length}</span>
+        <div className="hero-pager">
+
+          {/* Tela 1 — Capa (fotos passam sozinhas; pontinhos escolhem a foto) */}
+          <div className="hero-tela hero-capa" style={{ transform: `translateX(${(0 - tela) * 100}%)` }}>
+            <div className="hero-camadas">
+              {(configPronta ? S.FOTOS_CAPA : []).map((f, i) => (
+                <div
+                  key={(f.src || f) + i}
+                  className="hero-camada"
+                  style={{
+                    backgroundImage: `url("${f.src || f}")`,
+                    backgroundPosition: posFoto(f, 'center 38%'),
+                    opacity: i === capa ? 1 : 0,
+                  }}
+                ></div>
+              ))}
+            </div>
+            <div className="hero-scrim"></div>
+            <img className="hero-logo-topo" src="/logo-branca.png" alt="Promessa Lago dos Peixes" />
+            <div className="hero-in container hero-rodape">
+              <h1 className="hero-bv">Bem-<em>vindo</em></h1>
+              {S.FOTOS_CAPA.length > 1 && (
+                S.FOTOS_CAPA.length <= 10 ? (
+                  <div className="hero-fotos-dots">
+                    {S.FOTOS_CAPA.map((_, i) => (
+                      <button key={i} onClick={() => irCapa(i)} aria-label="Ver foto de capa" className={i === capa ? 'ativo' : ''}></button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="carrossel-contador claro">{capa + 1} / {S.FOTOS_CAPA.length}</span>
+                )
               )}
-              <button onClick={() => irCapa(capa + 1)} aria-label="Próxima foto">›</button>
             </div>
           </div>
+
+          {/* Tela 2 — Programação do mês */}
+          <div className="hero-tela hero-painel" style={{ transform: `translateX(${(1 - tela) * 100}%)` }}>
+            <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
+          </div>
+
+          {/* Tela 3 — Células */}
+          <div className="hero-tela hero-painel" style={{ transform: `translateX(${(2 - tela) * 100}%)` }}>
+            <div className="hero-cel-in container">
+              <div className="chapeu">Células nos lares</div>
+              <h2 className="titulo" style={{ margin: '8px 0 20px', maxWidth: '22ch' }}>{T.celTitulo}</h2>
+              <div className="hero-cel-grid">
+                {S.CELULAS.slice(0, 3).map((c, i) => (
+                  <div className="cel-card" key={i}>
+                    <div className="cel-head">
+                      <h3>{c.nome}</h3>
+                      {c.publico && <span className="cel-publico">{c.publico}</span>}
+                    </div>
+                    <div className="cel-linhas">
+                      <div><span className="rot">Quando</span><span className="forte">{c.horario}</span></div>
+                      <div><span className="rot">Onde</span><span>{c.endereco}</span></div>
+                      <div><span className="rot">Anfitrião</span><span>{c.lider}</span></div>
+                    </div>
+                    <a href={c.mapa} target="_blank" rel="noopener noreferrer" className="cel-mapa">Ver no mapa →</a>
+                  </div>
+                ))}
+              </div>
+              <a href="#celulas" className="btn-azul hero-cel-todas">Ver todas as células →</a>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Setas: deslizam entre as 3 telas (não trocam as fotos da capa) */}
+        <div className="hero-telas-nav">
+          <button onClick={() => setTela((t) => Math.max(0, t - 1))} disabled={tela === 0} aria-label="Tela anterior">‹</button>
+          <div className="hero-telas-dots">
+            {['Capa', 'Programação do mês', 'Células'].map((rot, i) => (
+              <button key={i} onClick={() => setTela(i)} className={i === tela ? 'ativo' : ''} aria-label={rot} title={rot}></button>
+            ))}
+          </div>
+          <button onClick={() => setTela((t) => Math.min(2, t + 1))} disabled={tela === 2} aria-label="Próxima tela">›</button>
         </div>
       </section>
 
@@ -313,8 +340,6 @@ export default function App() {
           </div>
         </div>
       </section>
-
-      <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
 
       <section id="novo" className="sec">
         <div className="container duas-col">
@@ -883,7 +908,7 @@ export default function App() {
         <div className="container">
           <div className="foot-in">
             <div className="foot-marca">
-              <img src="/logo.png" alt="Promessa Lago dos Peixes" />
+              <img src="/logo-branca.png" alt="Promessa Lago dos Peixes" />
               <p>Cuidar, amar e priorizar pessoas. De portas abertas em Austin, Nova Iguaçu, desde 1º de janeiro de 1988.</p>
             </div>
             <div className="foot-cols">

@@ -62,8 +62,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
         .pm-poster{width:100%;max-width:420px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sombra-grande);border:1px solid var(--linha)}
         .pm-top{background:var(--azul);color:#fff;padding:22px 24px 20px;position:relative}
         .pm-top .pm-logo{display:flex;align-items:center;gap:10px}
-        .pm-top .pm-logo img{height:34px;width:auto;filter:brightness(0) invert(1);opacity:.96}
-        .pm-top .pm-logo span{font-family:var(--sora);font-weight:700;font-size:13.5px;letter-spacing:-.01em}
+        .pm-top .pm-logo img{height:30px;width:auto;background:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
         .pm-top .pm-cab{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--azul-claro);margin-top:16px}
         .pm-top .pm-mes{font-family:var(--sora);font-weight:700;font-size:34px;line-height:1;letter-spacing:-.03em;margin-top:4px}
         .pm-top .pm-ano{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--azul-claro);margin-left:6px}
@@ -103,8 +102,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
           <div className="pm-poster" ref={posterRef}>
             <div className="pm-top">
               <div className="pm-logo">
-                <img src="/logo.png" alt="" crossOrigin="anonymous" />
-                <span>Promessa Lago dos Peixes</span>
+                <img src="/logo.png" alt="Promessa Lago dos Peixes" crossOrigin="anonymous" />
               </div>
               <div className="pm-cab">Programação de</div>
               <div className="pm-mes">{MESES[mes]}<span className="pm-ano">{ano}</span></div>
