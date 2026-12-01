@@ -28,8 +28,24 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
     setBaixando(true)
     try {
       const { toPng } = await import('https://esm.sh/html-to-image@1.11.13')
-      // captura a arte vertical (9:16) escondida — sai no tamanho de story
-      const dataUrl = await toPng(storiesRef.current, { pixelRatio: 2, cacheBust: true, skipFonts: true, backgroundColor: '#ffffff', width: 540, height: 960 })
+      const node = storiesRef.current
+      // garante que a logo terminou de carregar (senão sai branco)
+      const imgs = Array.from(node.querySelectorAll('img'))
+      await Promise.all(imgs.map(img => (img.complete && img.naturalWidth) ? null : new Promise(res => { img.onload = res; img.onerror = res })))
+      const opts = { pixelRatio: 2, cacheBust: true, skipFonts: true, backgroundColor: '#ffffff', width: 540, height: 960 }
+      // a arte PRECISA estar dentro da tela na hora da captura (fora dela sai branca).
+      // trazemos pra frente por um instante, capturamos e escondemos de novo.
+      const prev = node.getAttribute('style') || ''
+      node.style.cssText += ';opacity:1;left:0;top:0;z-index:2147483647;pointer-events:none;'
+      await new Promise(r => setTimeout(r, 80))
+      let dataUrl = ''
+      try {
+        await toPng(node, opts)                       // 1ª "aquece"
+        await new Promise(r => setTimeout(r, 150))
+        dataUrl = await toPng(node, opts)             // 2ª é a boa
+      } finally {
+        node.setAttribute('style', prev)
+      }
       const a = document.createElement('a')
       a.download = `programacao-${MESES_A[mes].toLowerCase()}-${ano}.png`
       a.href = dataUrl
@@ -84,7 +100,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
         }
 
         /* ---- ARTE DE STORIES (escondida, só pra baixar) 9:16 ---- */
-        .pm-stories{position:fixed;left:-99999px;top:0;width:540px;height:960px;display:flex;flex-direction:column;background:#fff;font-family:var(--sora),Arial,sans-serif}
+        .pm-stories{position:fixed;left:0;top:0;width:540px;height:960px;display:flex;flex-direction:column;background:#fff;font-family:var(--sora),Arial,sans-serif;opacity:0;pointer-events:none;z-index:-1}
         .ps-top{background:var(--azul);color:#fff;padding:34px 36px 26px}
         .ps-top img{height:46px;width:auto;display:block;margin-bottom:18px}
         .ps-cab{font-size:15px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--azul-claro)}
