@@ -113,6 +113,12 @@ Em 27 de junho de 2026, em Assembleia Extraordinária convocada pelo Pastor Gabr
     { dia: 'Sábado', hora: '10h30', desc: 'Culto da Família' },
   ],
   FOTOS_CAPA: [{ src: '/foto-comunidade.jpg', pos: 'centro' }, { src: '/foto-batismo.jpg', pos: 'centro' }],
+  // Telas do folheável da capa (ordem + ligar/desligar + blocos de arte personalizados)
+  CAPA_BLOCOS: [
+    { tipo: 'capa', ativo: true },
+    { tipo: 'programacao', ativo: true },
+    { tipo: 'celulas', ativo: true },
+  ],
   FOTOS_SOBRE: [{ src: '/foto-batismo.jpg', pos: 'centro' }],
   FOTOS_FAMILIA: [
     { src: '/foto-comunidade.jpg', alt: 'Família pastoral', pos: 'centro' },
@@ -306,6 +312,9 @@ export async function carregarConfig() {
       out.MINISTERIOS = c.ministerios.filter((m) => m.nome).map((m, i) => ({
         n: String(i + 1).padStart(2, '0'), nome: m.nome, lider: m.lider || '', desc: m.desc || '', foto: m.foto || '',
       }))
+    }
+    if (Array.isArray(c.capaBlocos) && c.capaBlocos.length) {
+      out.CAPA_BLOCOS = c.capaBlocos.filter((b) => b && b.tipo)
     }
     return out
   } catch (e) {

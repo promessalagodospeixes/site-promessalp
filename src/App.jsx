@@ -259,83 +259,110 @@ export default function App() {
       </header>
 
       <section id="inicio" className="hero">
-        <div className="hero-pager">
-
-          {/* Tela 1 — Capa (fotos passam sozinhas; pontinhos escolhem a foto) */}
-          <div className="hero-tela hero-capa" style={{ transform: `translateX(${(0 - tela) * 100}%)` }}>
-            <div className="hero-camadas">
-              {(configPronta ? S.FOTOS_CAPA : []).map((f, i) => (
-                <div
-                  key={(f.src || f) + i}
-                  className="hero-camada"
-                  style={{
-                    backgroundImage: `url("${f.src || f}")`,
-                    backgroundPosition: posFoto(f, 'center 38%'),
-                    opacity: i === capa ? 1 : 0,
-                  }}
-                ></div>
-              ))}
-            </div>
-            <div className="hero-scrim"></div>
-            <img className="hero-logo-topo" src="/logo-branca.png" alt="Promessa Lago dos Peixes" />
-            <div className="hero-in container hero-rodape">
-              <h1 className="hero-bv">Bem-<em>vindo</em></h1>
-              {S.FOTOS_CAPA.length > 1 && (
-                S.FOTOS_CAPA.length <= 10 ? (
-                  <div className="hero-fotos-dots">
-                    {S.FOTOS_CAPA.map((_, i) => (
-                      <button key={i} onClick={() => irCapa(i)} aria-label="Ver foto de capa" className={i === capa ? 'ativo' : ''}></button>
+        {(() => {
+          const padraoBlocos = [{ tipo: 'capa' }, { tipo: 'programacao' }, { tipo: 'celulas' }]
+          const blocos = ((S.CAPA_BLOCOS && S.CAPA_BLOCOS.length ? S.CAPA_BLOCOS : padraoBlocos)).filter((b) => b && b.ativo !== false)
+          const nav = blocos.length
+          const telaN = Math.min(tela, Math.max(0, nav - 1))
+          const rotulo = (b) => b.tipo === 'capa' ? 'Capa' : b.tipo === 'programacao' ? 'Programação do mês' : b.tipo === 'celulas' ? 'Células' : (b.titulo || 'Destaque')
+          const classe = (b) => 'hero-tela' + (b.tipo === 'capa' ? ' hero-capa' : b.tipo === 'arte' ? ' hero-arte' : b.tipo === 'celulas' ? ' hero-painel hero-painel-azul' : ' hero-painel')
+          const conteudo = (b) => {
+            if (b.tipo === 'programacao') {
+              return <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
+            }
+            if (b.tipo === 'celulas') {
+              return (
+                <div className="hero-cel-in container">
+                  <div className="chapeu">Células nos lares</div>
+                  <h2 className="titulo" style={{ margin: '8px 0 20px', maxWidth: '22ch' }}>{T.celTitulo}</h2>
+                  <div className="hero-cel-grid">
+                    {S.CELULAS.slice(0, 3).map((c, i) => (
+                      <div className="cel-card" key={i}>
+                        <div className="cel-head">
+                          <h3>{c.nome}</h3>
+                          {c.publico && <span className="cel-publico">{c.publico}</span>}
+                        </div>
+                        <div className="cel-linhas">
+                          <div><span className="rot">Quando</span><span className="forte">{c.horario}</span></div>
+                          <div><span className="rot">Onde</span><span>{c.endereco}</span></div>
+                          <div><span className="rot">Anfitrião</span><span>{c.lider}</span></div>
+                        </div>
+                        <a href={c.mapa} target="_blank" rel="noopener noreferrer" className="cel-mapa">Ver no mapa →</a>
+                      </div>
                     ))}
                   </div>
-                ) : (
-                  <span className="carrossel-contador claro">{capa + 1} / {S.FOTOS_CAPA.length}</span>
-                )
-              )}
-            </div>
-          </div>
-
-          {/* Tela 2 — Programação do mês */}
-          <div className="hero-tela hero-painel" style={{ transform: `translateX(${(1 - tela) * 100}%)` }}>
-            <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
-          </div>
-
-          {/* Tela 3 — Células */}
-          <div className="hero-tela hero-painel hero-painel-azul" style={{ transform: `translateX(${(2 - tela) * 100}%)` }}>
-            <div className="hero-cel-in container">
-              <div className="chapeu">Células nos lares</div>
-              <h2 className="titulo" style={{ margin: '8px 0 20px', maxWidth: '22ch' }}>{T.celTitulo}</h2>
-              <div className="hero-cel-grid">
-                {S.CELULAS.slice(0, 3).map((c, i) => (
-                  <div className="cel-card" key={i}>
-                    <div className="cel-head">
-                      <h3>{c.nome}</h3>
-                      {c.publico && <span className="cel-publico">{c.publico}</span>}
+                  <a href="#celulas" className="btn-azul hero-cel-todas">Ver todas as células →</a>
+                </div>
+              )
+            }
+            if (b.tipo === 'arte') {
+              return (
+                <>
+                  {b.imagem && <img className="hero-arte-img" src={b.imagem} alt={b.titulo || 'Destaque'} />}
+                  {(b.titulo || b.legenda || b.link) && (
+                    <div className="hero-arte-info">
+                      {b.titulo && <h2 className="hero-arte-tit">{b.titulo}</h2>}
+                      {b.legenda && <p className="hero-arte-leg">{b.legenda}</p>}
+                      {b.link && <a href={b.link} target="_blank" rel="noopener noreferrer" className="btn-azul">Saiba mais →</a>}
                     </div>
-                    <div className="cel-linhas">
-                      <div><span className="rot">Quando</span><span className="forte">{c.horario}</span></div>
-                      <div><span className="rot">Onde</span><span>{c.endereco}</span></div>
-                      <div><span className="rot">Anfitrião</span><span>{c.lider}</span></div>
-                    </div>
-                    <a href={c.mapa} target="_blank" rel="noopener noreferrer" className="cel-mapa">Ver no mapa →</a>
+                  )}
+                </>
+              )
+            }
+            // capa (fotos passam sozinhas; pontinhos escolhem a foto)
+            return (
+              <>
+                <div className="hero-camadas">
+                  {(configPronta ? S.FOTOS_CAPA : []).map((f, i) => (
+                    <div
+                      key={(f.src || f) + i}
+                      className="hero-camada"
+                      style={{ backgroundImage: `url("${f.src || f}")`, backgroundPosition: posFoto(f, 'center 38%'), opacity: i === capa ? 1 : 0 }}
+                    ></div>
+                  ))}
+                </div>
+                <div className="hero-scrim"></div>
+                <img className="hero-logo-topo" src="/logo-branca.png" alt="Promessa Lago dos Peixes" />
+                <div className="hero-in container hero-rodape">
+                  <h1 className="hero-bv">Bem-<em>vindo</em></h1>
+                  {S.FOTOS_CAPA.length > 1 && (
+                    S.FOTOS_CAPA.length <= 10 ? (
+                      <div className="hero-fotos-dots">
+                        {S.FOTOS_CAPA.map((_, i) => (
+                          <button key={i} onClick={() => irCapa(i)} aria-label="Ver foto de capa" className={i === capa ? 'ativo' : ''}></button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="carrossel-contador claro">{capa + 1} / {S.FOTOS_CAPA.length}</span>
+                    )
+                  )}
+                </div>
+              </>
+            )
+          }
+          return (
+            <>
+              <div className="hero-pager">
+                {blocos.map((b, idx) => (
+                  <div key={idx} className={classe(b)} style={{ transform: `translateX(${(idx - telaN) * 100}%)` }}>
+                    {conteudo(b)}
                   </div>
                 ))}
               </div>
-              <a href="#celulas" className="btn-azul hero-cel-todas">Ver todas as células →</a>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Setas: deslizam entre as 3 telas (não trocam as fotos da capa) */}
-        <div className="hero-telas-nav">
-          <button onClick={() => setTela((t) => Math.max(0, t - 1))} disabled={tela === 0} aria-label="Tela anterior">‹</button>
-          <div className="hero-telas-dots">
-            {['Capa', 'Programação do mês', 'Células'].map((rot, i) => (
-              <button key={i} onClick={() => setTela(i)} className={i === tela ? 'ativo' : ''} aria-label={rot} title={rot}></button>
-            ))}
-          </div>
-          <button onClick={() => setTela((t) => Math.min(2, t + 1))} disabled={tela === 2} aria-label="Próxima tela">›</button>
-        </div>
+              {nav > 1 && (
+                <div className="hero-telas-nav">
+                  <button onClick={() => setTela((t) => Math.max(0, t - 1))} disabled={telaN === 0} aria-label="Tela anterior">‹</button>
+                  <div className="hero-telas-dots">
+                    {blocos.map((b, i) => (
+                      <button key={i} onClick={() => setTela(i)} className={i === telaN ? 'ativo' : ''} aria-label={rotulo(b)} title={rotulo(b)}></button>
+                    ))}
+                  </div>
+                  <button onClick={() => setTela((t) => Math.min(nav - 1, t + 1))} disabled={telaN === nav - 1} aria-label="Próxima tela">›</button>
+                </div>
+              )}
+            </>
+          )
+        })()}
       </section>
 
       <section className="faixa-horarios">

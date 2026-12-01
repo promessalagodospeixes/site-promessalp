@@ -46,7 +46,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
     <section className="pm-sec">
       <style>{`
         .pm-sec{width:100%;padding:clamp(20px,3.5vh,40px) 0}
-        .pm-in{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+        .pm-in{max-width:none;margin:0;padding:0 clamp(14px,3vw,44px)}
         .pm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
         .pm-head .pm-chapeu{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--azul)}
         .pm-head h2{font-family:var(--sora);font-weight:700;font-size:clamp(22px,3vw,34px);line-height:1;letter-spacing:-.02em;color:var(--grafite);margin:6px 0 0}
@@ -68,9 +68,9 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
         .pm-pill b{font-family:var(--sora);color:var(--azul-esc)}
 
         /* grade de quadradinhos (eventos) */
-        .pm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;
+        .pm-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:12px;
           padding:clamp(10px,1.6vw,18px) clamp(16px,2.4vw,28px) clamp(16px,2.4vw,24px)}
-        .pm-q{perspective:1000px;aspect-ratio:3/4}
+        .pm-q{perspective:1000px;aspect-ratio:1/1}
         .pm-qin{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;border-radius:14px}
         .pm-q:hover .pm-qin{transform:rotateY(180deg)}
         .pm-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--linha);display:flex}

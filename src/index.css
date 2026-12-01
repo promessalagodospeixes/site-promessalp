@@ -691,3 +691,12 @@ footer{background:var(--cinza-foot);color:rgba(255,255,255,.88);padding:clamp(44
 
 /* Capa mais baixa — já aparece a faixa de horários/endereço ao abrir o site */
 .hero{height:min(74vh,700px)}
+
+/* ============================================================
+   CAPA v7 (01/12/2026) — bloco de ARTE personalizado (tela extra)
+   ============================================================ */
+.hero-arte{background:#0e1b25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 20px 30px;text-align:center}
+.hero-arte-img{max-width:min(92%,640px);max-height:66%;width:auto;object-fit:contain;border-radius:14px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.hero-arte-info{max-width:46ch;color:#fff}
+.hero-arte-tit{font-family:var(--sora);font-weight:700;font-size:clamp(22px,3vw,34px);margin:0 0 8px;color:#fff;line-height:1.05}
+.hero-arte-leg{font-size:clamp(14px,1.4vw,16px);color:rgba(255,255,255,.82);margin:0 0 14px;line-height:1.5}
