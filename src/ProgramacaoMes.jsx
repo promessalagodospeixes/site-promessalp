@@ -38,12 +38,27 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
       const prev = node.getAttribute('style') || ''
       node.style.cssText += ';opacity:1;left:0;top:0;z-index:2147483647;pointer-events:none;'
       await new Promise(r => setTimeout(r, 80))
+      // encolhe o conteúdo pra caber tudo, se o mês tiver muitos eventos
+      const body = node.querySelector('.ps-body')
+      const bin = node.querySelector('.ps-body-in')
+      let prevBin = ''
+      if (body && bin) {
+        prevBin = bin.getAttribute('style') || ''
+        bin.style.transform = 'none'; bin.style.width = '100%'
+        const disp = body.clientHeight, need = bin.scrollHeight
+        if (need > disp) {
+          const k = Math.max(0.5, (disp - 6) / need)   // -6px de folga pro último item não encostar
+          bin.style.transform = `scale(${k})`
+          bin.style.width = (100 / k) + '%'
+        }
+      }
       let dataUrl = ''
       try {
         await toPng(node, opts)                       // 1ª "aquece"
         await new Promise(r => setTimeout(r, 150))
         dataUrl = await toPng(node, opts)             // 2ª é a boa
       } finally {
+        if (bin) bin.setAttribute('style', prevBin)
         node.setAttribute('style', prev)
       }
       const a = document.createElement('a')
@@ -107,6 +122,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
         .ps-mes{font-weight:700;font-size:58px;line-height:1;letter-spacing:-.03em;margin-top:4px}
         .ps-ano{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--azul-claro);margin-left:8px}
         .ps-body{flex:1;min-height:0;padding:26px 36px 10px;overflow:hidden}
+        .ps-body-in{transform-origin:top left;width:100%}
         .ps-sec{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--azul);margin:0 0 10px}
         .ps-sec.m2{margin-top:22px}
         .ps-lin{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed var(--linha-suave)}
@@ -190,6 +206,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
           <div className="ps-mes">{MESES[mes]}<span className="ps-ano">{ano}</span></div>
         </div>
         <div className="ps-body">
+         <div className="ps-body-in">
           <div className="ps-sec">Toda semana</div>
           {horarios.map((h, i) => (
             <div className="ps-lin" key={i}>
@@ -216,6 +233,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
               </div>
             )
           })}
+         </div>
         </div>
         <div className="ps-foot">📍 {endereco} · {cidade}<br />promessalagodospeixes.com.br</div>
       </div>
