@@ -280,7 +280,7 @@ export default function App() {
           </div>
 
           {/* Tela 3 — Células */}
-          <div className="hero-tela hero-painel" style={{ transform: `translateX(${(2 - tela) * 100}%)` }}>
+          <div className="hero-tela hero-painel hero-painel-azul" style={{ transform: `translateX(${(2 - tela) * 100}%)` }}>
             <div className="hero-cel-in container">
               <div className="chapeu">Células nos lares</div>
               <h2 className="titulo" style={{ margin: '8px 0 20px', maxWidth: '22ch' }}>{T.celTitulo}</h2>
