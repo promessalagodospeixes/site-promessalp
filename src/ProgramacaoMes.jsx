@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react'
 
-// "Programação do mês" — cartaz HORIZONTAL (16:9) montado sozinho com os horários
-// fixos e os eventos da agenda daquele mês. Botão "Baixar pra postar" vira PNG.
+// "Programação do mês" — cabeçalho + horários da semana + GRADE de quadradinhos,
+// um por evento da agenda. Se o evento tiver ARTE (capa) subida no sistema, o
+// quadradinho mostra a arte; senão, mostra data + nome. No hover, o quadradinho
+// vira e mostra os detalhes. Botão "Baixar pra postar" vira PNG.
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const MESES_A = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+const DIAS_A = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 
 export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = [], endereco = '', cidade = '' }) {
   const posterRef = useRef(null)
@@ -18,7 +21,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
     if (!ev.data) return false
     const d = new Date(ev.data + 'T00:00:00')
     return d.getMonth() === mes && d.getFullYear() === ano
-  }).slice(0, 7)
+  })
 
   const celulasResumo = (celulas || []).map((c) => c.horario).filter(Boolean)
 
@@ -27,7 +30,7 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
     setBaixando(true)
     try {
       const { toPng } = await import('https://esm.sh/html-to-image@1.11.13')
-      const dataUrl = await toPng(posterRef.current, { pixelRatio: 2.4, cacheBust: true, skipFonts: true, backgroundColor: '#ffffff' })
+      const dataUrl = await toPng(posterRef.current, { pixelRatio: 2.2, cacheBust: true, skipFonts: true, backgroundColor: '#ffffff' })
       const a = document.createElement('a')
       a.download = `programacao-${MESES_A[mes].toLowerCase()}-${ano}.png`
       a.href = dataUrl
@@ -42,8 +45,8 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
   return (
     <section className="pm-sec">
       <style>{`
-        .pm-sec{width:100%;padding:clamp(24px,4vh,48px) 0}
-        .pm-in{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+        .pm-sec{width:100%;padding:clamp(20px,3.5vh,40px) 0}
+        .pm-in{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
         .pm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
         .pm-head .pm-chapeu{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--azul)}
         .pm-head h2{font-family:var(--sora);font-weight:700;font-size:clamp(22px,3vw,34px);line-height:1;letter-spacing:-.02em;color:var(--grafite);margin:6px 0 0}
@@ -51,33 +54,48 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
         .pm-baixar:hover{transform:translateY(-2px);filter:brightness(1.05)}
         .pm-baixar:disabled{opacity:.6;cursor:default;transform:none}
 
-        /* ---- cartaz 16:9 horizontal ---- */
-        .pm-cartaz{width:100%;aspect-ratio:16/9;background:#fff;border-radius:18px;overflow:hidden;
-          box-shadow:0 30px 70px -30px rgba(20,40,55,.5);border:1px solid var(--linha);display:flex;flex-direction:column}
-        .pm-ctopo{background:var(--azul);color:#fff;display:flex;align-items:center;gap:14px;padding:clamp(12px,2.2vw,22px) clamp(16px,2.6vw,30px)}
-        .pm-ctopo img{height:clamp(26px,3vw,40px);width:auto}
-        .pm-ctopo .pm-ctit{font-size:clamp(10px,1.1vw,13px);letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--azul-claro);line-height:1}
-        .pm-ctopo .pm-cmes{font-family:var(--sora);font-weight:700;font-size:clamp(20px,2.8vw,36px);line-height:1;letter-spacing:-.02em;margin-top:3px}
+        /* cartaz (área que baixa) */
+        .pm-cartaz{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -34px rgba(20,40,55,.5);border:1px solid var(--linha)}
+        .pm-ctopo{background:var(--azul);color:#fff;display:flex;align-items:center;gap:14px;padding:clamp(12px,1.8vw,18px) clamp(16px,2.4vw,28px)}
+        .pm-ctopo img{height:clamp(26px,2.6vw,36px);width:auto}
+        .pm-ctopo .pm-ctit{font-size:clamp(9px,1vw,12px);letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--azul-claro);line-height:1}
+        .pm-ctopo .pm-cmes{font-family:var(--sora);font-weight:700;font-size:clamp(18px,2.4vw,30px);line-height:1;letter-spacing:-.02em;margin-top:3px}
         .pm-ctopo .pm-cano{font-family:var(--serif);font-style:italic;color:var(--azul-claro);margin-left:6px}
-        .pm-cbody{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.2vw,30px);padding:clamp(14px,2.2vw,26px) clamp(16px,2.6vw,30px);min-height:0}
-        .pm-col{min-height:0;overflow:hidden}
-        .pm-bloco-tit{font-size:clamp(10px,1vw,12px);letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--azul);margin:0 0 8px}
-        .pm-lin{display:flex;align-items:baseline;gap:10px;padding:clamp(4px,.7vw,7px) 0;border-bottom:1px dashed var(--linha-suave)}
-        .pm-lin:last-child{border-bottom:0}
-        .pm-quando{flex:0 0 auto;min-width:92px;font-family:var(--sora);font-weight:700;font-size:clamp(11px,1.15vw,14px);color:var(--grafite)}
-        .pm-oq{font-size:clamp(11px,1.1vw,13.5px);color:var(--corpo)}
-        .pm-ev{display:flex;align-items:center;gap:11px;padding:clamp(4px,.7vw,7px) 0;border-bottom:1px dashed var(--linha-suave)}
-        .pm-ev:last-child{border-bottom:0}
-        .pm-ev-data{flex:0 0 auto;width:clamp(38px,3.4vw,46px);text-align:center;background:var(--azul-bg);border-radius:9px;padding:4px 0}
-        .pm-ev-dia{font-family:var(--sora);font-weight:700;font-size:clamp(14px,1.5vw,17px);color:var(--azul-esc);line-height:1}
-        .pm-ev-mes{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--azul);margin-top:1px}
-        .pm-ev-t{font-family:var(--sora);font-weight:600;font-size:clamp(11px,1.15vw,14px);color:var(--grafite);line-height:1.2}
-        .pm-ev-m{font-size:clamp(10px,1vw,12px);color:var(--fraco);margin-top:1px}
-        .pm-vazio{font-size:clamp(11px,1.1vw,13px);color:var(--fraco)}
-        .pm-cfoot{background:var(--papel);border-top:1px solid var(--linha);text-align:center;padding:clamp(8px,1.4vw,14px);font-size:clamp(10px,1vw,12px);color:var(--corpo2)}
-        @media(max-width:620px){
-          .pm-cartaz{aspect-ratio:auto}
-          .pm-cbody{grid-template-columns:1fr}
+
+        /* faixa de horários da semana */
+        .pm-semana{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(12px,1.8vw,18px) clamp(16px,2.4vw,28px) 4px}
+        .pm-pill{background:var(--azul-bg);border-radius:10px;padding:7px 12px;font-size:clamp(11px,1.1vw,13px);color:var(--grafite)}
+        .pm-pill b{font-family:var(--sora);color:var(--azul-esc)}
+
+        /* grade de quadradinhos (eventos) */
+        .pm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;
+          padding:clamp(10px,1.6vw,18px) clamp(16px,2.4vw,28px) clamp(16px,2.4vw,24px)}
+        .pm-q{perspective:1000px;aspect-ratio:3/4}
+        .pm-qin{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;border-radius:14px}
+        .pm-q:hover .pm-qin{transform:rotateY(180deg)}
+        .pm-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--linha);display:flex}
+        .pm-front{background:var(--azul)}
+        .pm-front img{width:100%;height:100%;object-fit:cover;display:block}
+        .pm-front-txt{display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#fff;width:100%}
+        .pm-front-txt .d{font-family:var(--sora);font-weight:700;font-size:26px;line-height:1}
+        .pm-front-txt .d small{display:block;font-size:11px;letter-spacing:.1em;color:var(--azul-claro);margin-top:2px}
+        .pm-front-txt .t{font-size:13px;font-weight:600;line-height:1.25}
+        .pm-selo-arte{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(16,32,45,.86));color:#fff}
+        .pm-selo-arte .d{font-family:var(--sora);font-weight:700;font-size:13px}
+        .pm-selo-arte .t{font-size:11.5px;opacity:.95;line-height:1.2}
+        .pm-back{transform:rotateY(180deg);background:var(--azul-esc);color:#fff;flex-direction:column;justify-content:center;gap:6px;padding:14px;text-align:center}
+        .pm-back .bd{font-family:var(--sora);font-weight:700;font-size:16px}
+        .pm-back .bt{font-size:13px;font-weight:600;line-height:1.3}
+        .pm-back .bm{font-size:11.5px;color:var(--azul-claro)}
+        .pm-vazio{grid-column:1/-1;font-size:13px;color:var(--fraco);padding:8px 0}
+
+        .pm-cfoot{background:var(--papel);border-top:1px solid var(--linha);text-align:center;padding:clamp(8px,1.2vw,13px);font-size:clamp(10px,1vw,12px);color:var(--corpo2)}
+        /* Celular: 2 colunas de quadradinhos, mais baixinhos */
+        @media(max-width:560px){
+          .pm-grade{grid-template-columns:repeat(2,1fr);gap:10px;padding:12px 14px 16px}
+          .pm-q{aspect-ratio:4/5}
+          .pm-semana{padding:12px 14px 2px}
+          .pm-front-txt .d{font-size:22px}
         }
       `}</style>
 
@@ -101,45 +119,51 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
             </div>
           </div>
 
-          <div className="pm-cbody">
-            <div className="pm-col">
-              <div className="pm-bloco-tit">Toda semana</div>
-              {horarios.map((h, i) => (
-                <div className="pm-lin" key={i}>
-                  <div className="pm-quando">{h.dia} · {h.hora}</div>
-                  <div className="pm-oq">{h.desc}</div>
-                </div>
-              ))}
-              {celulasResumo.length > 0 && (
-                <div className="pm-lin">
-                  <div className="pm-quando">Células</div>
-                  <div className="pm-oq">{celulasResumo.join(' · ')}</div>
-                </div>
-              )}
-            </div>
+          <div className="pm-semana">
+            {horarios.map((h, i) => (
+              <div className="pm-pill" key={i}><b>{h.dia} · {h.hora}</b> — {h.desc}</div>
+            ))}
+            {celulasResumo.length > 0 && (
+              <div className="pm-pill"><b>Células</b> — {celulasResumo.join(' · ')}</div>
+            )}
+          </div>
 
-            <div className="pm-col">
-              <div className="pm-bloco-tit">Neste mês</div>
-              {doMes.length > 0 ? (
-                doMes.map((ev, i) => {
-                  const d = new Date(ev.data + 'T00:00:00')
-                  return (
-                    <div className="pm-ev" key={i}>
-                      <div className="pm-ev-data">
-                        <div className="pm-ev-dia">{String(d.getDate()).padStart(2, '0')}</div>
-                        <div className="pm-ev-mes">{MESES_A[d.getMonth()]}</div>
-                      </div>
-                      <div>
-                        <div className="pm-ev-t">{ev.titulo}</div>
-                        <div className="pm-ev-m">{ev.hora ? `${ev.hora}` : ''}{ev.hora && ev.ministerio ? ' · ' : ''}{ev.ministerio || ''}</div>
-                      </div>
+          <div className="pm-grade">
+            {doMes.length === 0 && (
+              <div className="pm-vazio">A agenda deste mês é só os encontros de toda semana. Acompanhe nosso Instagram para novidades.</div>
+            )}
+            {doMes.map((ev, i) => {
+              const d = new Date(ev.data + 'T00:00:00')
+              const dia = String(d.getDate()).padStart(2, '0')
+              const detalhe = `${DIAS_A[d.getDay()]} ${dia}/${MESES_A[d.getMonth()]}${ev.hora ? ` · ${ev.hora}` : ''}`
+              return (
+                <div className="pm-q" key={i}>
+                  <div className="pm-qin">
+                    <div className="pm-face pm-front">
+                      {ev.capa ? (
+                        <>
+                          <img src={ev.capa} alt={ev.titulo} loading="lazy" crossOrigin="anonymous" />
+                          <div className="pm-selo-arte">
+                            <div className="d">{dia}/{MESES_A[d.getMonth()]}</div>
+                            <div className="t">{ev.titulo}</div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="pm-front-txt">
+                          <div className="d">{dia}<small>{MESES_A[d.getMonth()]}</small></div>
+                          <div className="t">{ev.titulo}</div>
+                        </div>
+                      )}
                     </div>
-                  )
-                })
-              ) : (
-                <div className="pm-vazio">A agenda deste mês é só os encontros de toda semana. Acompanhe nosso Instagram para novidades.</div>
-              )}
-            </div>
+                    <div className="pm-face pm-back">
+                      <div className="bd">{dia}/{MESES_A[d.getMonth()]}</div>
+                      <div className="bt">{ev.titulo}</div>
+                      <div className="bm">{detalhe}{ev.ministerio ? ` · ${ev.ministerio}` : ''}</div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
           </div>
 
           <div className="pm-cfoot">📍 {endereco} · {cidade} · promessalagodospeixes.com.br</div>

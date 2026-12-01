@@ -672,3 +672,22 @@ footer{background:var(--cinza-foot);color:rgba(255,255,255,.88);padding:clamp(44
 .hero-fotos-dots{pointer-events:auto}
 .hero-fotos-dots button{width:12px;height:12px}
 .hero-fotos-dots button.ativo{width:32px}
+
+/* ============================================================
+   MENU LATERAL v6 (01/12/2026) — desliza da direita, fundo escurecido,
+   fecha por: ☰ de novo, clicar fora, ✕, Esc, 15s, tirar o mouse.
+   + capa mais baixa (já mostra os horários de cara)
+   ============================================================ */
+.drawer{position:fixed;top:0;right:0;left:auto;bottom:auto;height:100vh;height:100dvh;width:min(330px,84vw);
+  background:var(--papel);border-top:0;max-height:none;overflow-y:auto;padding:64px 0 24px;margin:0;
+  box-shadow:-24px 0 60px -24px rgba(0,0,0,.45);z-index:95;transform:translateX(105%);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);animation:none;pointer-events:none}
+.drawer.aberto{transform:translateX(0);pointer-events:auto}
+.drawer-in{padding:8px 18px 22px}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(18,26,30,.45);z-index:93;pointer-events:auto}
+.drawer-x{position:absolute;top:14px;left:14px;right:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);
+  background:#fff;font-size:16px;color:var(--grafite);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.navBurger.flut{z-index:96}
+
+/* Capa mais baixa — já aparece a faixa de horários/endereço ao abrir o site */
+.hero{height:min(74vh,700px)}

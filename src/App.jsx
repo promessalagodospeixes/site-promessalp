@@ -111,6 +111,21 @@ export default function App() {
 
   const T = S.TEXTOS
 
+  // --- Menu lateral: abrir/fechar ---
+  const fecharTimer = useRef(null)
+  const fecharMenu = () => { clearTimeout(fecharTimer.current); setMenuAberto(false) }
+  const agendarFechar = () => { clearTimeout(fecharTimer.current); fecharTimer.current = setTimeout(() => setMenuAberto(false), 350) }
+  const cancelarFechar = () => clearTimeout(fecharTimer.current)
+
+  // Com o menu aberto: Esc fecha, e some sozinho depois de 15s
+  useEffect(() => {
+    if (!menuAberto) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuAberto(false) }
+    window.addEventListener('keydown', onKey)
+    const t = setTimeout(() => setMenuAberto(false), 15000)
+    return () => { window.removeEventListener('keydown', onKey); clearTimeout(t) }
+  }, [menuAberto])
+
   useEffect(() => {
     // F5 sempre volta ao topo (sem restaurar posição nem âncora antiga)
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
@@ -223,19 +238,24 @@ export default function App() {
         >
           <span></span><span></span><span className="curta"></span>
         </button>
-        {menuAberto && (
-          <nav className="drawer">
-            <div className="drawer-in">
-              {NAV_MOBILE.map(([href, rotulo]) => (
-                <a key={href} href={href} onClick={() => setMenuAberto(false)}>{rotulo}</a>
-              ))}
-              <div className="drawer-ctas">
-                <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" onClick={() => setMenuAberto(false)} className="cta-azul">Falar no WhatsApp</a>
-                <a href={S.LINKS.areaMembros} target="_blank" rel="noopener noreferrer" onClick={() => setMenuAberto(false)} className="cta-grafite">Área de Membros</a>
-              </div>
+        {menuAberto && <div className="drawer-backdrop" onClick={fecharMenu}></div>}
+        <nav
+          className={'drawer' + (menuAberto ? ' aberto' : '')}
+          onMouseLeave={agendarFechar}
+          onMouseEnter={cancelarFechar}
+          aria-hidden={!menuAberto}
+        >
+          <button className="drawer-x" onClick={fecharMenu} aria-label="Fechar menu">✕</button>
+          <div className="drawer-in">
+            {NAV_MOBILE.map(([href, rotulo]) => (
+              <a key={href} href={href} onClick={fecharMenu}>{rotulo}</a>
+            ))}
+            <div className="drawer-ctas">
+              <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" onClick={fecharMenu} className="cta-azul">Falar no WhatsApp</a>
+              <a href={S.LINKS.areaMembros} target="_blank" rel="noopener noreferrer" onClick={fecharMenu} className="cta-grafite">Área de Membros</a>
             </div>
-          </nav>
-        )}
+          </div>
+        </nav>
       </header>
 
       <section id="inicio" className="hero">
