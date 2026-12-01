@@ -655,8 +655,8 @@ footer{background:var(--cinza-foot);color:rgba(255,255,255,.88);padding:clamp(44
    CAPA v5 (01/12/2026) — Programação 16:9 centralizada, Células fundo azul,
    pontinhos das fotos clicáveis
    ============================================================ */
-/* Centraliza o conteúdo dos painéis (cartaz / células) */
-.hero-painel{align-items:center}
+/* Conteúdo dos painéis alinhado ao TOPO (centralizar cortava o topo quando é mais alto que a tela) */
+.hero-painel{align-items:flex-start}
 
 /* Tela de Células com fundo AZUL (o azul do botão) */
 .hero-painel-azul{background:var(--azul)}
