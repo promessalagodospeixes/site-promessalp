@@ -177,6 +177,49 @@ export async function carregarEventos() {
   }
 }
 
+// ── Mural de Oração ──
+// Envia um pedido (entra como "novo", nunca público; o pastor aprova no sistema).
+export async function enviarPedidoOracao(nome, contato, pedido) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/enviar_pedido_oracao`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_nome: nome || null, p_contato: contato || null, p_pedido: pedido }),
+    })
+    return r.ok
+  } catch (e) {
+    return false
+  }
+}
+
+// Lista só os pedidos que o pastor liberou para o site (view pública).
+export async function carregarMural() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/mural_oracao_publico?select=id,pedido,nome,criado_em,oracoes&order=criado_em.desc&limit=60`, {
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+    })
+    if (!r.ok) return []
+    return await r.json()
+  } catch (e) {
+    return []
+  }
+}
+
+// "Estou orando" — incrementa o contador daquele pedido e devolve o novo total.
+export async function orarPedido(id) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/orar`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: id }),
+    })
+    if (!r.ok) return null
+    return await r.json()
+  } catch (e) {
+    return null
+  }
+}
+
 // Transforma o texto da história (## = subtítulo, > = citação) em blocos.
 export function parseHistoria(texto) {
   const blocos = []

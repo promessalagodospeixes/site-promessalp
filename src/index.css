@@ -550,3 +550,20 @@ footer{background:var(--cinza-foot);color:rgba(255,255,255,.88);padding:clamp(44
 .ev-titulo-escuro{font-size:16.5px;margin-top:3px}
 .ev-detalhes{font-size:12.5px;margin-top:auto;align-items:flex-start;gap:6px}
 .ev-min-selo{line-height:1.25}
+
+/* ---- Capa "Bem-vindo" (etapa 2, redesign pré-lançamento) ---- */
+.hero{min-height:min(96vh,940px);align-items:center}
+.hero-in{padding-top:120px;padding-bottom:40px}
+.hero h1.hero-bv{font-size:clamp(64px,13vw,150px);line-height:.92;margin:18px 0 0;max-width:none}
+.hero h1.hero-bv em{color:var(--azul-claro)}
+.hero-sub-forte{margin-top:20px;max-width:28ch;font-family:var(--sora);font-weight:600;font-size:clamp(20px,2.6vw,30px);color:#fff;line-height:1.18}
+.hero-sub-forte em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--azul-claro)}
+.hero-sub-leve{margin-top:14px;max-width:46ch;font-size:clamp(15px,1.5vw,18px);color:rgba(255,255,255,.82)}
+
+/* ---- Divisória "Conheça a igreja por dentro" (home enxuta) ---- */
+.por-dentro{padding:clamp(40px,6vw,70px) 0 clamp(20px,3vw,34px);text-align:center;border-top:1px solid var(--linha)}
+.por-dentro .pd-chapeu{font-family:var(--sora);font-weight:700;font-size:clamp(22px,3vw,32px);letter-spacing:-.02em;color:var(--grafite)}
+.por-dentro .pd-sub{max-width:52ch;margin:12px auto 0;font-size:15.5px;color:var(--corpo2)}
+.por-dentro .pd-menu{display:inline-block;background:var(--grafite);color:#fff;border-radius:7px;padding:0 7px;font-size:13px;vertical-align:middle}
+.por-dentro .pd-seta{display:inline-block;margin-top:16px;font-size:24px;color:var(--azul);animation:pdbaixa 1.8s ease-in-out infinite}
+@keyframes pdbaixa{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}

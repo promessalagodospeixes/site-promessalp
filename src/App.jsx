@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PADROES, carregarConfig, carregarEventos, parseHistoria, OPCOES_MINISTERIO_EXTRA } from './config/site.js'
+import ProgramacaoMes from './ProgramacaoMes.jsx'
+import MuralOracao from './MuralOracao.jsx'
 
 const MESES_A = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
 const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
@@ -264,8 +266,9 @@ export default function App() {
         </div>
         <div className="hero-scrim"></div>
         <div className="hero-in container">
-          <h1>{T.heroTitulo} <em>{T.heroDestaque}</em>.</h1>
-          <p className="hero-sub">{T.heroSub}</p>
+          <h1 className="hero-bv">Bem-<em>vindo</em></h1>
+          <p className="hero-sub hero-sub-forte">{T.heroTitulo} <em>{T.heroDestaque}</em>.</p>
+          <p className="hero-sub hero-sub-leve">{T.heroSub}</p>
           <div className="hero-cta">
             <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" className="btn-azul">Sou novo aqui — falar no WhatsApp</a>
             <a href="#videos" className="btn-vidro">▶ Ver a igreja por dentro</a>
@@ -311,6 +314,8 @@ export default function App() {
         </div>
       </section>
 
+      <ProgramacaoMes horarios={S.HORARIOS} celulas={S.CELULAS} eventos={eventos} endereco={T.endereco} cidade={T.cidade} />
+
       <section id="novo" className="sec">
         <div className="container duas-col">
           <div>
@@ -333,6 +338,47 @@ export default function App() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="celulas" className="sec sec-alt">
+        <div className="container">
+          <div className="chapeu">Células nos lares</div>
+          <div className="cab-flex" style={{ marginTop: 14 }}>
+            <h2 className="titulo" style={{ margin: 0, maxWidth: '20ch' }}>{T.celTitulo}</h2>
+            <p className="apoio" style={{ maxWidth: '42ch' }}>{T.celApoio}</p>
+          </div>
+          <div className="cel-grid">
+            {S.CELULAS.map((c, i) => (
+              <div className="cel-card" key={i}>
+                <div className="cel-head">
+                  <h3>{c.nome}</h3>
+                  {c.publico && <span className="cel-publico">{c.publico}</span>}
+                </div>
+                <div className="cel-linhas">
+                  <div><span className="rot">Quando</span><span className="forte">{c.horario}</span></div>
+                  <div><span className="rot">Onde</span><span>{c.endereco}</span></div>
+                  {c.liderCelula && <div><span className="rot">Líder</span><span>{c.liderCelula}</span></div>}
+                  <div><span className="rot">Anfitrião</span><span>{c.lider}</span></div>
+                </div>
+                <a href={c.mapa} target="_blank" rel="noopener noreferrer" className="cel-mapa">Ver no mapa →</a>
+              </div>
+            ))}
+          </div>
+          <div className="cel-cta">
+            <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" className="btn-azul">Quero participar de uma célula</a>
+            <span>Chame no WhatsApp e a gente te apresenta a célula mais perto de você.</span>
+          </div>
+        </div>
+      </section>
+
+      <MuralOracao participeUrl="/api/participe" />
+
+      <section className="por-dentro">
+        <div className="container">
+          <div className="pd-chapeu">Conheça a igreja por dentro</div>
+          <p className="pd-sub">Vídeos, nossa história, a liderança pastoral e os ministérios. Role para ver — ou use o menu <span className="pd-menu">☰</span> lá em cima para ir direto.</p>
+          <span className="pd-seta" aria-hidden="true">↓</span>
         </div>
       </section>
 
@@ -680,37 +726,6 @@ export default function App() {
           </div>
         </section>
       )}
-
-      <section id="celulas" className="sec sec-alt">
-        <div className="container">
-          <div className="chapeu">Células nos lares</div>
-          <div className="cab-flex" style={{ marginTop: 14 }}>
-            <h2 className="titulo" style={{ margin: 0, maxWidth: '20ch' }}>{T.celTitulo}</h2>
-            <p className="apoio" style={{ maxWidth: '42ch' }}>{T.celApoio}</p>
-          </div>
-          <div className="cel-grid">
-            {S.CELULAS.map((c, i) => (
-              <div className="cel-card" key={i}>
-                <div className="cel-head">
-                  <h3>{c.nome}</h3>
-                  {c.publico && <span className="cel-publico">{c.publico}</span>}
-                </div>
-                <div className="cel-linhas">
-                  <div><span className="rot">Quando</span><span className="forte">{c.horario}</span></div>
-                  <div><span className="rot">Onde</span><span>{c.endereco}</span></div>
-                  {c.liderCelula && <div><span className="rot">Líder</span><span>{c.liderCelula}</span></div>}
-                  <div><span className="rot">Anfitrião</span><span>{c.lider}</span></div>
-                </div>
-                <a href={c.mapa} target="_blank" rel="noopener noreferrer" className="cel-mapa">Ver no mapa →</a>
-              </div>
-            ))}
-          </div>
-          <div className="cel-cta">
-            <a href={S.LINKS.faleConosco} target="_blank" rel="noopener noreferrer" className="btn-azul">Quero participar de uma célula</a>
-            <span>Chame no WhatsApp e a gente te apresenta a célula mais perto de você.</span>
-          </div>
-        </div>
-      </section>
 
       <section id="participe" className="sec sec-alt">
         <div className="container-form">
