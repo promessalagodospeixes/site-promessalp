@@ -164,8 +164,6 @@ export default function ProgramacaoMes({ horarios = [], celulas = [], eventos = 
             )
           })}
         </div>
-
-        <div className="pm-cfoot">📍 {endereco} · {cidade} · promessalagodospeixes.com.br</div>
       </div>
 
       {/* ---- ESCONDIDO: arte vertical de stories (é o que o botão baixa) ---- */}
